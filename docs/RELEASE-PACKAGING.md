@@ -36,6 +36,9 @@ dist/
   skill-zips/
     <skill-name>.zip
 
+  skills/
+    <skill-name>.skill
+
   codex/
     .agents/
       skills/
@@ -48,6 +51,7 @@ dist/
     claude-desktop/
     skill-zips/
     codex/
+    skills/
     docs/
     README.md
 
@@ -76,6 +80,12 @@ Build Codex package:
 ./scripts/build-codex-skills.sh
 ```
 
+Build `.skill` files (platform-neutral ZIP archives):
+
+```bash
+make package
+```
+
 Build everything:
 
 ```bash
@@ -88,6 +98,7 @@ Build everything:
 - Do not commit generated ZIP files unless the repo intentionally changes that policy.
 - Claude Desktop/Web packs are ZIPs of individual upload-ready skill ZIPs. Users unzip the pack first, then upload the skill ZIPs inside to Claude.
 - Codex packages are expanded `.agents/skills` folders inside a ZIP, not ZIPs of ZIPs.
+- `.skill` files are plain ZIP archives with a `.skill` extension. Each contains one skill folder (`SKILL.md` plus any `examples/`, `templates/`, or `scripts/`).
 - Do not remove `.claude-plugin/marketplace.json`; Claude Code users rely on the marketplace path.
 - Keep `skills/` stable and canonical.
 - Prefer small Bash scripts and common Unix tools over a heavier build system.

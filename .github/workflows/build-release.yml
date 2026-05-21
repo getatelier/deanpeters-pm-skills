@@ -37,6 +37,7 @@ jobs:
             dist/claude-desktop/*.zip
             dist/skill-zips/*.zip
             dist/codex/*.zip
+            dist/skills/*.skill
           if-no-files-found: error
 
       - name: Publish GitHub Release

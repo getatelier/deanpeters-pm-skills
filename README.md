@@ -77,6 +77,7 @@ Common downloads:
 - Claude AI PM pack: [`05-ai-pm-pack.zip`](https://github.com/deanpeters/Product-Manager-Skills/releases/latest/download/05-ai-pm-pack.zip) - unzip this, then upload the skill ZIPs inside to Claude
 - Claude all-skills pack: [`99-all-skills-pack.zip`](https://github.com/deanpeters/Product-Manager-Skills/releases/latest/download/99-all-skills-pack.zip) - unzip this, then upload the skill ZIPs inside to Claude
 - Codex package: [`pm-skills-codex.zip`](https://github.com/deanpeters/Product-Manager-Skills/releases/latest/download/pm-skills-codex.zip)
+- Individual `.skill` files: browse `skills/` folder on the release page — download any `<skill-name>.skill` and load it into agent platforms that support the format
 
 ### Install Guides
 

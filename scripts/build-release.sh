@@ -19,25 +19,30 @@ if [[ -z "$version" ]]; then
   version="dev"
 fi
 
-echo "[1/4] Validating skills"
+echo "[1/5] Validating skills"
 bash "$SCRIPT_DIR/validate-skills.sh"
 
 echo
-echo "[2/4] Building Claude Desktop/Web packs"
+echo "[2/5] Building Claude Desktop/Web packs"
 bash "$SCRIPT_DIR/build-claude-desktop-packs.sh"
 
 echo
-echo "[3/4] Building Codex package"
+echo "[3/5] Building Codex package"
 bash "$SCRIPT_DIR/build-codex-skills.sh"
 
 echo
-echo "[4/4] Building master release artifact"
+echo "[4/5] Building .skill files"
+make package
+
+echo
+echo "[5/5] Building master release artifact"
 rm -rf "$RELEASE_DIR"
 mkdir -p "$RELEASE_DIR/docs"
 
 cp -R "$DIST_DIR/claude-desktop" "$RELEASE_DIR/"
 cp -R "$DIST_DIR/skill-zips" "$RELEASE_DIR/"
 cp -R "$DIST_DIR/codex" "$RELEASE_DIR/"
+cp -R "$DIST_DIR/skills" "$RELEASE_DIR/"
 cp "$ROOT/README.md" "$RELEASE_DIR/README.md"
 
 for doc in \
@@ -53,7 +58,7 @@ done
 
 artifact="$DIST_DIR/Product-Manager-Skills-$version-release.zip"
 rm -f "$artifact"
-(cd "$RELEASE_DIR" && zip -qr "$artifact" claude-desktop skill-zips codex docs README.md)
+(cd "$RELEASE_DIR" && zip -qr "$artifact" claude-desktop skill-zips codex skills docs README.md)
 
 echo
 echo "Release artifacts:"
@@ -61,3 +66,4 @@ echo "  $artifact"
 echo "  $DIST_DIR/claude-desktop/*.zip"
 echo "  $DIST_DIR/skill-zips/*.zip"
 echo "  $DIST_DIR/codex/*.zip"
+echo "  $DIST_DIR/skills/*.skill"
