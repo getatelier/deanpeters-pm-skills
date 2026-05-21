@@ -1,5 +1,5 @@
 generated_from: skills/*/SKILL.md
-count: 47
+count: 49
 skills:
 - name: acquisition-channel-advisor
   description: Evaluate acquisition channels using unit economics, customer quality,
@@ -229,6 +229,18 @@ skills:
     \ this to move from vague product requests to structured discovery, ensuring teams\
     \ solve the right problems before jumping to solutions\u2014avoiding \"feature\
     \ factory\" syndrome and premature convergence on ideas."
+- name: organic-growth-advisor
+  description: "Identify which organic growth path to pursue \u2014 new segments,\
+    \ geographies, channels, or products. Use when diagnosing where a growth constraint\
+    \ lives and which McKinsey growth level to act on next."
+  type: interactive
+  path: skills/organic-growth-advisor/SKILL.md
+  intent: 'Guide product managers through a fast triage to identify which of four
+    organic growth paths fits their current constraint: new customer segments (L2),
+    new geographies (L3), new distribution channels (L4), or new products or services
+    (L5). Uses a 2x2 diagnostic based on customer/market context familiarity and degree
+    of product change required. Outputs a growth path recommendation with rationale
+    and immediate next steps.'
 - name: pestel-analysis
   description: Analyze political, economic, social, technological, environmental,
     and legal forces. Use when external market shifts could materially affect a product,
@@ -240,6 +252,15 @@ skills:
     \ your product or project. Use this to identify external opportunities and threats,\
     \ inform strategic planning, assess market entry risks, and make data-driven decisions\
     \ about product direction in the context of broader forces beyond your control."
+- name: pm-skill-creator
+  description: Design a new PM skill through guided conversation. Use when you have
+    raw content or an idea and want to shape it into a compliant skill.
+  type: interactive
+  path: skills/pm-skill-creator/SKILL.md
+  intent: "Walk through the full skill design process interactively \u2014 from raw\
+    \ idea or content to a structured, repo-compliant SKILL.md draft. Asks adaptive\
+    \ questions to determine skill type, scope, structure, and content, then generates\
+    \ a ready-to-validate draft."
 - name: pol-probe
   description: Define a Proof of Life probe to test a risky hypothesis cheaply. Use
     when you need harsh truth before building real product.
