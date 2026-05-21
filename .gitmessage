@@ -1,0 +1,20 @@
+# <type>: <subject> (imperative, <= 50 chars)
+#
+# Body: explain *what* and *why* (not how). Wrap at 72 chars.
+# Bullet points are okay:
+#   - Thing one
+#   - Thing two
+#
+# Footer: reference issues/PRs, breaking changes, co-authors.
+# Fixes #123
+# Breaking-change: describe impact
+#
+# Types:
+#   feat      new skill or feature
+#   fix       bug fix
+#   docs      documentation only
+#   style     formatting, missing semicolons, etc; no code change
+#   refactor  code change that neither fixes a bug nor adds a feature
+#   test      adding or correcting tests
+#   chore     maintenance, build, tooling
+#   catalog   generated catalog updates

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "skill-package-001",
+    "title": "Build Script and Makefile Targets for .skill Packaging",
+    "plan_file": "docs/plans/001-build-skill-files-script.md",
+    "status": "done",
+    "blocks": ["skill-package-002"],
+    "blocked_by": []
+  },
+  {
+    "id": "skill-package-002",
+    "title": "Filtering, Release Integration, and Documentation",
+    "plan_file": "docs/plans/002-filtering-release-integration.md",
+    "status": "done",
+    "blocks": [],
+    "blocked_by": ["skill-package-001"]
+  }
+]
