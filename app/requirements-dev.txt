@@ -1,0 +1,21 @@
+# Dev dependencies for the PM Skills library
+# Install with: make install
+
+# Lint + format
+ruff>=0.6.0
+
+# Type checking
+mypy>=1.11.0
+
+# Testing
+pytest>=8.3.0
+
+# Security
+bandit[toml]>=1.7.0
+pip-audit>=2.7.0
+
+# Pre-commit hooks
+pre-commit>=3.8.0
+
+# Type stubs
+types-PyYAML>=6.0
