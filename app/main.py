@@ -14,6 +14,7 @@ import anthropic
 import streamlit as st
 import yaml
 from dotenv import load_dotenv
+
 try:
     from openai import AuthenticationError as OpenAIAuthenticationError
     from openai import OpenAI
@@ -22,6 +23,7 @@ except ImportError:  # pragma: no cover - optional dependency for multi-provider
 
     class OpenAIAuthenticationError(Exception):
         pass
+
 
 load_dotenv(Path(__file__).parent / ".env")
 
@@ -287,6 +289,7 @@ FIND_MY_SKILL_PROMPTS = [
 
 # ─── Skill Loading ─────────────────────────────────────────────────────────────
 
+
 @st.cache_data
 def load_skills():
     """Parse all SKILL.md files. Returns list of skill dicts."""
@@ -325,9 +328,7 @@ def load_skills():
 
         # First non-empty paragraph of Purpose as a short excerpt
         purpose_text = sections.get("Purpose", "")
-        purpose_short = next(
-            (p.strip() for p in purpose_text.split("\n\n") if p.strip()), ""
-        )
+        purpose_short = next((p.strip() for p in purpose_text.split("\n\n") if p.strip()), "")
 
         skills.append(
             {
@@ -357,6 +358,7 @@ def load_guide_markdown(path_str: str) -> str:
 
 
 # ─── API ──────────────────────────────────────────────────────────────────────
+
 
 def _csv_models(raw: str) -> list[str]:
     values = [m.strip() for m in raw.split(",") if m.strip()]
@@ -429,7 +431,9 @@ def call_model(provider: str, api_key: str, model: str, system: str, messages: l
 
     if provider == "openai":
         if OpenAI is None:
-            raise RuntimeError("openai package is not installed. Run: pip install -r app/requirements.txt")
+            raise RuntimeError(
+                "openai package is not installed. Run: pip install -r app/requirements.txt"
+            )
         client = OpenAI(api_key=api_key)
         openai_messages = [{"role": "system", "content": system}] + messages
         response = client.chat.completions.create(
@@ -441,7 +445,9 @@ def call_model(provider: str, api_key: str, model: str, system: str, messages: l
 
     if provider == "ollama":
         if OpenAI is None:
-            raise RuntimeError("openai package is not installed. Run: pip install -r app/requirements.txt")
+            raise RuntimeError(
+                "openai package is not installed. Run: pip install -r app/requirements.txt"
+            )
         client = OpenAI(api_key=api_key, base_url=ollama_base_url())
         openai_messages = [{"role": "system", "content": system}] + messages
         response = client.chat.completions.create(
@@ -647,6 +653,7 @@ def rank_skills_for_query(
 
 # ─── State Helpers ─────────────────────────────────────────────────────────────
 
+
 def nav(view: str, **kwargs):
     """Navigate to a new view, resetting session state cleanly."""
     st.session_state.view = view
@@ -725,6 +732,7 @@ def build_phase_prompt(
 
 # ─── Sidebar ──────────────────────────────────────────────────────────────────
 
+
 def render_sidebar(skill: dict | None = None):
     with st.sidebar:
         st.markdown("## 🧰 PM Skills Playground (beta)")
@@ -763,7 +771,7 @@ def render_sidebar(skill: dict | None = None):
                     "OLLAMA_ENABLED=1\n"
                     "OLLAMA_BASE_URL=http://localhost:11434\n"
                     "# Optional defaults\n"
-                    "ANTHROPIC_MODEL=claude-sonnet-4-6\n"
+                    "ANTHROPIC_MODEL=claude-sonnet-4-6\n"  # pragma: allowlist secret
                     "OPENAI_MODEL=gpt-4o-mini\n"
                     "OLLAMA_MODEL=qwen2.5:latest\n"
                     "# Optional model lists (comma-separated)\n"
@@ -854,6 +862,7 @@ def get_guide(guide_id: str) -> dict | None:
 
 # ─── Screen: Home / Learn ────────────────────────────────────────────────────
 
+
 def render_home():
     st.title("PM Skills Playground")
     st.markdown(
@@ -909,9 +918,7 @@ def render_learn_home(skills: list):
 
     st.divider()
     st.markdown("### Practice While You Learn")
-    st.caption(
-        "Pick one starter skill and run it now. This keeps learning tied to real output."
-    )
+    st.caption("Pick one starter skill and run it now. This keeps learning tied to real output.")
     run_cols = st.columns(3)
     skills_by_name = {s["name"]: s for s in skills}
     for i, (skill_name, label) in enumerate(LEARN_TO_RUN_SKILLS):
@@ -922,7 +929,9 @@ def render_learn_home(skills: list):
             with st.container(border=True):
                 st.markdown(f"**{skill_name}**")
                 st.caption(f"{label} starter")
-                if st.button("Run this skill →", key=f"learn_run_{skill_name}", use_container_width=True):
+                if st.button(
+                    "Run this skill →", key=f"learn_run_{skill_name}", use_container_width=True
+                ):
                     nav("skill", skill=skill, theme=skill.get("theme"))
 
 
@@ -962,7 +971,9 @@ def render_find_home(skills: list):
     st.markdown(
         "Describe the job you need done, click **Find Skills**, and the app will recommend the best-fit PM skills."
     )
-    st.caption("You do not need to know the skill name. Start with plain English like “Help me create a PRD” or “I need to prioritize roadmap bets.”")
+    st.caption(
+        "You do not need to know the skill name. Start with plain English like “Help me create a PRD” or “I need to prioritize roadmap bets.”"
+    )
     st.info(
         "Finder results are local and instant. The app only calls an API after you choose **Run This Skill** or start a skill session."
     )
@@ -973,7 +984,7 @@ def render_find_home(skills: list):
         ("2", "Click Find Skills"),
         ("3", "Preview or run the best match"),
     ]
-    for col, (step_num, step_text) in zip(steps, step_copy):
+    for col, (step_num, step_text) in zip(steps, step_copy, strict=False):
         with col:
             with st.container(border=True):
                 st.markdown(f"**Step {step_num}**")
@@ -1019,7 +1030,9 @@ def render_find_home(skills: list):
 
         action_cols = st.columns([1, 1, 4])
         with action_cols[0]:
-            submitted = st.form_submit_button("Find Skills", type="primary", use_container_width=True)
+            submitted = st.form_submit_button(
+                "Find Skills", type="primary", use_container_width=True
+            )
         with action_cols[1]:
             cleared = st.form_submit_button(
                 "Clear",
@@ -1031,7 +1044,9 @@ def render_find_home(skills: list):
         st.rerun()
 
     if submitted:
-        st.session_state["finder_last_query"] = st.session_state.get("finder_query_input", "").strip()
+        st.session_state["finder_last_query"] = st.session_state.get(
+            "finder_query_input", ""
+        ).strip()
 
     query = st.session_state.get("finder_query_input", "").strip()
     active_query = st.session_state.get("finder_last_query", "").strip()
@@ -1066,13 +1081,26 @@ def render_find_home(skills: list):
                 st.markdown(f"- {bf}")
         top_actions = st.columns(2)
         with top_actions[0]:
-            if st.button("Preview This Skill", key=f"finder_top_preview_{top_skill['name']}", type="primary", use_container_width=True):
+            if st.button(
+                "Preview This Skill",
+                key=f"finder_top_preview_{top_skill['name']}",
+                type="primary",
+                use_container_width=True,
+            ):
                 nav("skill", skill=top_skill, theme=top_skill.get("theme"))
         with top_actions[1]:
-            if st.button("Run This Skill", key=f"finder_top_run_{top_skill['name']}", use_container_width=True):
+            if st.button(
+                "Run This Skill",
+                key=f"finder_top_run_{top_skill['name']}",
+                use_container_width=True,
+            ):
                 seed_scenario = active_query or (top_skill.get("scenarios") or [""])[0]
-                nav("session", skill=top_skill, theme=top_skill.get("theme"), scenario=seed_scenario)
-        st.caption("Running a skill sends your scenario to the selected model and will show a spinner on the next screen.")
+                nav(
+                    "session", skill=top_skill, theme=top_skill.get("theme"), scenario=seed_scenario
+                )
+        st.caption(
+            "Running a skill sends your scenario to the selected model and will show a spinner on the next screen."
+        )
 
     if len(results) > 1:
         st.markdown("### Other Good Options")
@@ -1086,9 +1114,7 @@ def render_find_home(skills: list):
                 st.markdown(f"**{icon} {skill['name']}**")
                 st.caption(skill["description"])
                 if item["reasons"]:
-                    st.caption(
-                        "Why this matches: " + ", ".join(item["reasons"]) + "."
-                    )
+                    st.caption("Why this matches: " + ", ".join(item["reasons"]) + ".")
                 else:
                     st.caption(f"Why this matches: {item['match']}.")
                 if skill.get("best_for"):
@@ -1098,7 +1124,9 @@ def render_find_home(skills: list):
                     st.caption(skill["purpose_short"][:220])
             with c2:
                 st.caption(f"{type_label} skill")
-                if st.button("Preview →", key=f"finder_preview_{skill['name']}", use_container_width=True):
+                if st.button(
+                    "Preview →", key=f"finder_preview_{skill['name']}", use_container_width=True
+                ):
                     nav("skill", skill=skill, theme=skill.get("theme"))
                 if st.button("Run →", key=f"finder_run_{skill['name']}", use_container_width=True):
                     seed_scenario = query or (skill.get("scenarios") or [""])[0]
@@ -1171,9 +1199,7 @@ def render_run_theme_browser(skills: list):
         type_counts: dict[str, int] = {}
         for s in skill_list:
             type_counts[s["type"]] = type_counts.get(s["type"], 0) + 1
-        count_str = "  ·  ".join(
-            f"{v} {k}" for k, v in sorted(type_counts.items())
-        )
+        count_str = "  ·  ".join(f"{v} {k}" for k, v in sorted(type_counts.items()))
 
         with cols[i % 3]:
             with st.container(border=True):
@@ -1243,7 +1269,9 @@ def render_run_home(skills: list):
         key="runner_context_mode",
     )
 
-    quick_contexts = list(dict.fromkeys((selected_skill.get("scenarios") or []) + GLOBAL_CONTEXT_PRESETS))
+    quick_contexts = list(
+        dict.fromkeys((selected_skill.get("scenarios") or []) + GLOBAL_CONTEXT_PRESETS)
+    )
     if context_mode == "Choose a quick context":
         if st.session_state.get("runner_context_preset") not in quick_contexts:
             st.session_state["runner_context_preset"] = quick_contexts[0]
@@ -1302,7 +1330,9 @@ def render_run_home(skills: list):
                 st.rerun()
             except Exception as e:
                 if is_auth_error(e):
-                    st.error(f"Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration.")
+                    st.error(
+                        f"Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration."
+                    )
                     return
                 st.error(f"API error: {e}")
                 return
@@ -1345,11 +1375,14 @@ def render_run_home(skills: list):
                 st.markdown(assumptions)
 
     st.divider()
-    with st.expander("Need the older advanced browser? Open themes and manual sessions.", expanded=False):
+    with st.expander(
+        "Need the older advanced browser? Open themes and manual sessions.", expanded=False
+    ):
         render_run_theme_browser(skills)
 
 
 # ─── Screen: Theme ────────────────────────────────────────────────────────────
+
 
 def render_theme(skills: list, theme_slug: str):
     meta = THEMES.get(theme_slug, {"label": theme_slug, "icon": "📦", "description": ""})
@@ -1392,6 +1425,7 @@ def render_theme(skills: list, theme_slug: str):
 
 # ─── Screen: Skill Detail ─────────────────────────────────────────────────────
 
+
 def render_skill_detail(skill: dict, theme_slug: str | None):
     if skill is None:
         st.error("No skill selected.")
@@ -1411,7 +1445,9 @@ def render_skill_detail(skill: dict, theme_slug: str | None):
             nav("theme", theme=theme_slug)
 
     st.title(skill["name"])
-    st.caption(f"{icon} {type_label} skill{'  ·  ⏱ ' + skill['estimated_time'] if skill.get('estimated_time') else ''}")
+    st.caption(
+        f"{icon} {type_label} skill{'  ·  ⏱ ' + skill['estimated_time'] if skill.get('estimated_time') else ''}"
+    )
     st.divider()
 
     # Purpose
@@ -1432,7 +1468,11 @@ def render_skill_detail(skill: dict, theme_slug: str | None):
             "💬 **Guided conversation**  \n"
             "This skill asks you questions one at a time and gives you personalised "
             "recommendations based on your answers.  \n\n"
-            + (f"Estimated time: **{skill['estimated_time']}**  \n\n" if skill.get("estimated_time") else "")
+            + (
+                f"Estimated time: **{skill['estimated_time']}**  \n\n"
+                if skill.get("estimated_time")
+                else ""
+            )
             + "You can bail at any time — use **Start over** or **← Different skill** in the sidebar."
         )
     elif skill["type"] == "workflow":
@@ -1476,10 +1516,13 @@ def render_skill_detail(skill: dict, theme_slug: str | None):
     if disabled:
         st.caption("↑ Add your scenario above to continue")
     else:
-        st.caption("Starting this skill will call the selected model. A spinner will appear on the next screen while it runs.")
+        st.caption(
+            "Starting this skill will call the selected model. A spinner will appear on the next screen while it runs."
+        )
 
 
 # ─── Screen: Session ──────────────────────────────────────────────────────────
+
 
 def render_session(skill: dict | None):
     if skill is None:
@@ -1532,12 +1575,12 @@ def render_component_session(
             try:
                 messages = [{"role": "user", "content": scenario}]
                 response = call_model(provider, api_key, model, system, messages)
-                st.session_state.messages = messages + [
-                    {"role": "assistant", "content": response}
-                ]
+                st.session_state.messages = messages + [{"role": "assistant", "content": response}]
             except Exception as e:
                 if is_auth_error(e):
-                    st.error(f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration.")
+                    st.error(
+                        f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration."
+                    )
                     return
                 st.error(f"API error: {e}")
                 return
@@ -1575,13 +1618,13 @@ def render_interactive_session(
             try:
                 msgs = [{"role": "user", "content": initial}]
                 response = call_model(provider, api_key, model, system, msgs)
-                st.session_state.messages = msgs + [
-                    {"role": "assistant", "content": response}
-                ]
+                st.session_state.messages = msgs + [{"role": "assistant", "content": response}]
                 messages = st.session_state.messages
             except Exception as e:
                 if is_auth_error(e):
-                    st.error(f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration.")
+                    st.error(
+                        f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration."
+                    )
                     return
                 st.error(f"API error: {e}")
                 return
@@ -1611,12 +1654,12 @@ def render_interactive_session(
                             provider, api_key, model, system, st.session_state.messages
                         )
                         st.markdown(response)
-                        st.session_state.messages.append(
-                            {"role": "assistant", "content": response}
-                        )
+                        st.session_state.messages.append({"role": "assistant", "content": response})
                     except Exception as e:
                         if is_auth_error(e):
-                            st.error(f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration.")
+                            st.error(
+                                f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration."
+                            )
                             return
                         st.error(f"API error: {e}")
                         return
@@ -1711,7 +1754,9 @@ def render_workflow_session(
                 st.rerun()
             except Exception as e:
                 if is_auth_error(e):
-                    st.error(f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration.")
+                    st.error(
+                        f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration."
+                    )
                     return
                 st.error(f"API error: {e}")
                 return
@@ -1731,7 +1776,9 @@ def render_workflow_session(
                 st.rerun()
             except Exception as e:
                 if is_auth_error(e):
-                    st.error(f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration.")
+                    st.error(
+                        f"❌ Invalid {PROVIDERS[provider]['label']} API key. Check your environment configuration."
+                    )
                     return
                 st.error(f"API error while running full workflow: {e}")
                 return
@@ -1774,6 +1821,7 @@ def render_workflow_session(
 
 
 # ─── Main ─────────────────────────────────────────────────────────────────────
+
 
 def main():
     st.set_page_config(

@@ -5,7 +5,6 @@ No network access. Prints to stdout.
 """
 
 import argparse
-import sys
 
 
 def parse_args() -> argparse.Namespace:
@@ -17,7 +16,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--action", help='Action for "I want to".')
     parser.add_argument("--outcome", help='Outcome for "so that".')
     parser.add_argument("--scenario", help="Scenario description.")
-    parser.add_argument("--given", action="append", default=[], help="Given precondition (repeatable).")
+    parser.add_argument(
+        "--given", action="append", default=[], help="Given precondition (repeatable)."
+    )
     parser.add_argument("--when", dest="when", help="When trigger.")
     parser.add_argument("--then", dest="then", help="Then outcome.")
     return parser.parse_args()

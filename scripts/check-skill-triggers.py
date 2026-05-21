@@ -20,6 +20,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass
+from typing import Any
 
 try:
     import yaml
@@ -58,7 +59,7 @@ class Issue:
     detail: str
 
 
-def split_frontmatter(text: str) -> tuple[dict | None, str]:
+def split_frontmatter(text: str) -> tuple[dict[str, Any] | None, str]:
     if not text.startswith("---\n"):
         return None, text
     parts = text.split("---", 2)
@@ -121,12 +122,16 @@ def check_skill(path: str) -> tuple[list[Issue], list[str], list[str]]:
     if not os.path.isfile(path):
         return [Issue(path, "error", "file_missing", "Skill file not found")], [], []
 
-    with open(path, "r", encoding="utf-8") as handle:
+    with open(path, encoding="utf-8") as handle:
         text = handle.read()
 
     data, _body = split_frontmatter(text)
     if data is None:
-        return [Issue(path, "error", "frontmatter_missing", "Missing or malformed frontmatter")], [], []
+        return (
+            [Issue(path, "error", "frontmatter_missing", "Missing or malformed frontmatter")],
+            [],
+            [],
+        )
 
     issues: list[Issue] = []
     description = str(data.get("description") or "").strip()
@@ -137,12 +142,12 @@ def check_skill(path: str) -> tuple[list[Issue], list[str], list[str]]:
     has_template = os.path.isfile(os.path.join(skill_dir, "template.md"))
 
     if not description:
-        issues.append(Issue(path, "error", "description_missing", "Frontmatter description is required"))
+        issues.append(
+            Issue(path, "error", "description_missing", "Frontmatter description is required")
+        )
     else:
         if len(description) > DESCRIPTION_LIMIT:
-            issues.append(
-                Issue(path, "error", "description_too_long", f"{len(description)} chars")
-            )
+            issues.append(Issue(path, "error", "description_too_long", f"{len(description)} chars"))
         if likely_truncated(description):
             issues.append(
                 Issue(

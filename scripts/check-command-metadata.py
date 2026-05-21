@@ -21,6 +21,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 try:
     import yaml
@@ -41,7 +42,7 @@ class Issue:
     detail: str
 
 
-def split_frontmatter(text: str) -> tuple[dict | None, str]:
+def split_frontmatter(text: str) -> tuple[dict[str, Any] | None, str]:
     if not text.startswith("---\n"):
         return None, text
     parts = text.split("---", 2)
@@ -84,7 +85,7 @@ def check_command(path: str) -> list[Issue]:
     if os.path.basename(path).lower() == "readme.md":
         return []
 
-    with open(path, "r", encoding="utf-8") as handle:
+    with open(path, encoding="utf-8") as handle:
         text = handle.read()
 
     issues: list[Issue] = []

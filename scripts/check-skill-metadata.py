@@ -20,6 +20,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass
+from typing import Any
 
 try:
     import yaml
@@ -47,7 +48,7 @@ REQUIRED_SECTIONS = [
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
-def split_frontmatter(text: str) -> tuple[dict | None, str]:
+def split_frontmatter(text: str) -> tuple[dict[str, Any] | None, str]:
     if not text.startswith("---\n"):
         return None, text
     parts = text.split("---", 2)
@@ -90,7 +91,7 @@ def check_skill(path: str) -> list[Issue]:
     if os.path.basename(path) != "SKILL.md":
         return [Issue(path, "file_name_invalid", "Skill file must be named SKILL.md")]
 
-    with open(path, "r", encoding="utf-8") as handle:
+    with open(path, encoding="utf-8") as handle:
         text = handle.read()
 
     issues: list[Issue] = []
@@ -122,7 +123,9 @@ def check_skill(path: str) -> list[Issue]:
     if not skill_type:
         issues.append(Issue(path, "type_missing", "Frontmatter type is required"))
     elif skill_type not in VALID_TYPES:
-        issues.append(Issue(path, "type_invalid", f"Expected one of: {', '.join(sorted(VALID_TYPES))}"))
+        issues.append(
+            Issue(path, "type_invalid", f"Expected one of: {', '.join(sorted(VALID_TYPES))}")
+        )
 
     folder = os.path.basename(os.path.dirname(path))
     if name and folder != name:

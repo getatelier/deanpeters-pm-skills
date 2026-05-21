@@ -4,9 +4,9 @@
 from __future__ import annotations
 
 import glob
-import os
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -27,7 +27,7 @@ SKILL_OPTIONAL_FIELDS = [
 ]
 
 
-def read_frontmatter(path: Path) -> tuple[dict, str]:
+def read_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         return {}, text
@@ -39,8 +39,8 @@ def read_frontmatter(path: Path) -> tuple[dict, str]:
     return data, body
 
 
-def load_skills() -> list[dict]:
-    skills: list[dict] = []
+def load_skills() -> list[dict[str, Any]]:
+    skills: list[dict[str, Any]] = []
     for raw_path in sorted(glob.glob(str(SKILLS_GLOB))):
         path = Path(raw_path)
         data, _ = read_frontmatter(path)
@@ -62,8 +62,8 @@ def load_skills() -> list[dict]:
     return skills
 
 
-def load_commands() -> list[dict]:
-    commands: list[dict] = []
+def load_commands() -> list[dict[str, Any]]:
+    commands: list[dict[str, Any]] = []
     for raw_path in sorted(glob.glob(str(COMMANDS_GLOB))):
         path = Path(raw_path)
         data, _ = read_frontmatter(path)
@@ -84,12 +84,12 @@ def load_commands() -> list[dict]:
     return commands
 
 
-def write_yaml(path: Path, payload: dict) -> None:
+def write_yaml(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(yaml.safe_dump(payload, sort_keys=False, allow_unicode=False), encoding="utf-8")
 
 
-def write_skills_by_type_markdown(path: Path, skills: list[dict]) -> None:
-    grouped: dict[str, list[dict]] = defaultdict(list)
+def write_skills_by_type_markdown(path: Path, skills: list[dict[str, Any]]) -> None:
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for skill in skills:
         grouped[skill.get("type", "unknown")].append(skill)
 
@@ -111,7 +111,7 @@ def write_skills_by_type_markdown(path: Path, skills: list[dict]) -> None:
     path.write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
 
 
-def write_commands_markdown(path: Path, commands: list[dict]) -> None:
+def write_commands_markdown(path: Path, commands: list[dict[str, Any]]) -> None:
     lines: list[str] = []
     lines.append("# Commands Catalog")
     lines.append("")
